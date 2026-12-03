@@ -317,6 +317,8 @@
     }
 
     playRadio(index, transcriptText) {
+      const pfx = document.getElementById('radioPrefix');
+      if (pfx) pfx.textContent = '[LIVE TX]';
       if (dom.radioText) dom.radioText.textContent = transcriptText;
       this.radioScopeEnergy = 1.0;
       if (!this.ctx || this.muted) return;
