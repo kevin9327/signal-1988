@@ -399,6 +399,7 @@
     score: 0,
     livesSafe: 0,
     fuses: 3,
+    fuseGrace: 0,
     greenWave: 1,
     peakWave: 1,
     intercepts: 0,
@@ -593,6 +594,12 @@
       line = pool[(state.trainCounter + Math.floor(Math.random() * 2)) % pool.length];
     }
 
+    const tooClose = state.trains.some((t) => t.line === line && t.dist < 185);
+    if (tooClose) {
+      if (express) state.nextExpressAt = state.elapsed + 2.0; // delay briefly until portal clears
+      return;
+    }
+
     // Prevent immediate overlap at spawn portal
     const trainObj = {
       id: state.trainCounter,
@@ -604,14 +611,12 @@
       s5: state.switches[4],
       route: '',
       dist: 0,
-      speed: express ? 142 : 76 + Math.min(34, state.elapsed * 0.22),
+      speed: express ? 136 : 78 + Math.min(28, state.elapsed * 0.18),
       express,
       stoppedTicks: 0,
       passedHazard: false,
     };
     trainObj.route = routeForTrain(trainObj);
-    const tooClose = state.trains.some((t) => t.line === line && t.dist < 140);
-    if (tooClose && !express) return;
 
     state.trains.push(trainObj);
   }
@@ -647,6 +652,8 @@
   }
 
   function damageFuse(x, y, reason) {
+    if (state.fuseGrace > 0) return;
+    state.fuseGrace = 2.5;
     state.fuses = Math.max(0, state.fuses - 1);
     state.greenWave = 1;
     audio.playAlarmBuzz();
@@ -659,6 +666,7 @@
 
   function updateSim(dt) {
     state.elapsed += dt;
+    if (state.fuseGrace > 0) state.fuseGrace = Math.max(0, state.fuseGrace - dt);
 
     // Timed Lightning Blackouts
     if (!state.endless) {
@@ -806,10 +814,11 @@
       for (let j = i + 1; j < survivingTrains.length; j++) {
         const a = survivingTrains[i];
         const b = survivingTrains[j];
+        if (a.dist < 170 || b.dist < 170) continue;
         if (removed.has(a.id) || removed.has(b.id)) continue;
         const pa = sampleRoute(a.route, a.dist);
         const pb = sampleRoute(b.route, b.dist);
-        if (Math.hypot(pa.x - pb.x, pa.y - pb.y) < 26) {
+        if (Math.hypot(pa.x - pb.x, pa.y - pb.y) < 20) {
           removed.add(a.id);
           removed.add(b.id);
           damageFuse(pa.x, pa.y, 'JUNCTION COLLISION');
@@ -1044,6 +1053,7 @@
     state.score = 0;
     state.livesSafe = 0;
     state.fuses = 3;
+    state.fuseGrace = 0;
     state.greenWave = 1;
     state.peakWave = 1;
     state.intercepts = 0;
