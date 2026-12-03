@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SIGNAL 1988: SEOUL NIGHT DISPATCH</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="console-shell" id="consoleShell">
+    <div class="lightning-overlay" id="lightningOverlay" aria-hidden="true"></div>
+
+    <!-- TOP BRASS INSTRUMENT STRIP -->
+    <header class="instrument-bar">
+      <div class="brand-block">
+        <span class="power-led" id="powerLed"></span>
+        <div>
+          <div class="brand-eyebrow">SEOUL METROPOLITAN SUBWAY · SECTOR CONTROL 04</div>
+          <h1 class="brand-title">SIGNAL 1988 <span class="brand-sub">// NIGHT DISPATCH</span></h1>
+        </div>
+      </div>
+
+      <div class="telemetry-strip">
+        <div class="meter-box">
+          <span class="meter-label">SHIFT CLOCK</span>
+          <span class="meter-value tabular" id="clockValue">01:30</span>
+        </div>
+        <div class="meter-box">
+          <span class="meter-label">PASSENGERS SAFE</span>
+          <span class="meter-value tabular" id="livesValue">0</span>
+        </div>
+        <div class="meter-box">
+          <span class="meter-label">GREEN WAVE</span>
+          <span class="meter-value tabular amber" id="waveValue">1x</span>
+        </div>
+        <div class="meter-box">
+          <span class="meter-label">DISPATCH SCORE</span>
+          <span class="meter-value tabular" id="scoreValue">00000</span>
+        </div>
+        <div class="meter-box">
+          <span class="meter-label">GRID FUSES</span>
+          <div class="fuse-rack" id="fuseRack" aria-label="Integrity Fuses">
+            <span class="fuse on"></span>
+            <span class="fuse on"></span>
+            <span class="fuse on"></span>
+          </div>
+        </div>
+        <button class="mute-btn" id="muteBtn" type="button" title="Toggle Audio">AUDIO ON</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONSOLE WORKSPACE -->
+    <main class="console-main">
+      <!-- LEFT / PRIMARY SCHEMATIC + PHYSICAL SWITCH BANK -->
+      <section class="schematic-bay">
+        <div class="schematic-frame">
+          <div class="rivet tl"></div><div class="rivet tr"></div>
+          <div class="rivet bl"></div><div class="rivet br"></div>
+          <div class="schematic-hud-top">
+            <span class="hud-tag" id="modeBadge">MONSOON SHIFT · GRID NORMAL</span>
+            <span class="hud-status" id="eventBanner">ALL TRACKS CLEAR · WATCH CCTV FEED FOR EARLY TELEGRAPHS</span>
+          </div>
+          <canvas id="boardCanvas" aria-label="1988 Seoul Metro Dispatch Schematic"></canvas>
+          <div class="blackout-callout" id="blackoutCallout" hidden>
+            <span class="strobe-dot"></span> LIGHTNING BLACKOUT — TRIAGE BREAKERS OR ROUTE BLIND FOR 3x BONUS
+          </div>
+        </div>
+
+        <!-- TACTILE BAKELITE SWITCHBANK -->
+        <div class="switch-deck" aria-label="Track Relay Switches">
+          <div class="switch-grid" id="switchGrid">
+            <button class="relay-btn" data-sw="0" type="button">
+              <span class="relay-key">KEY 1</span>
+              <span class="relay-id">SW-01</span>
+              <span class="relay-route">L1 JONGNO</span>
+              <span class="relay-state" id="swState0">MAINLINE</span>
+            </button>
+            <button class="relay-btn" data-sw="1" type="button">
+              <span class="relay-key">KEY 2</span>
+              <span class="relay-id">SW-02</span>
+              <span class="relay-route">CENTER X-OVER</span>
+              <span class="relay-state" id="swState1">THROUGH</span>
+            </button>
+            <button class="relay-btn" data-sw="2" type="button">
+              <span class="relay-key">KEY 3</span>
+              <span class="relay-id">SW-03</span>
+              <span class="relay-route">L2 EULJIRO</span>
+              <span class="relay-state" id="swState2">MAINLINE</span>
+            </button>
+            <button class="relay-btn" data-sw="3" type="button">
+              <span class="relay-key">KEY 4</span>
+              <span class="relay-id">SW-04</span>
+              <span class="relay-route">L4 DONGJAK</span>
+              <span class="relay-state" id="swState3">MAINLINE</span>
+            </button>
+            <button class="relay-btn" data-sw="4" type="button">
+              <span class="relay-key">KEY 5</span>
+              <span class="relay-id">SW-05</span>
+              <span class="relay-route">L4 SOUTH</span>
+              <span class="relay-state" id="swState4">MAINLINE</span>
+            </button>
+          </div>
+          <button class="hold-btn" id="holdBtn" type="button">
+            <span class="hold-top">SPACE</span>
+            <span class="hold-label" id="holdLabel">ALL-STOP BRAKE</span>
+            <span class="hold-bar"><i id="holdProgress"></i></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT DIEGETIC HARDWARE BAY: CRT CCTV + RADIO + BREAKERS -->
+      <aside class="hardware-bay">
+        <!-- LIVE GROK IMAGINE TUNNEL CRT MONITOR -->
+        <section class="panel-module crt-module">
+          <div class="module-head">
+            <span class="rec-dot"></span>
+            <span>TUNNEL CCTV // LIVE FEED</span>
+            <span class="ch-tag" id="cctvChannel">CH-00 PORTAL</span>
+          </div>
+          <div class="crt-bezel" id="crtBezel">
+            <div class="crt-screen">
+              <video id="cctvVideo" autoplay loop muted playsinline preload="auto" poster="assets/images/p03_cctv_rain.webp">
+                <source src="assets/video/cctv_rain.mp4" type="video/mp4" />
+              </video>
+              <div class="crt-scanlines" aria-hidden="true"></div>
+              <div class="crt-hud-bottom">
+                <span id="cctvAlertText">CAM 00 · PORTAL RAIN</span>
+                <span class="tabular" id="cctvTimer">--</span>
+              </div>
+            </div>
+          </div>
+          <p class="crt-caption" id="cctvHint">Spot flooding water or arcing sparks on live CRT 6s before the board alarms.</p>
+        </section>
+
+        <!-- UHF RADIO DISPATCHER TICKER (GEMINI TTS + WEB AUDIO DSP) -->
+        <section class="panel-module radio-module">
+          <div class="module-head">
+            <span>UHF RADIO // 154.8 MHz</span>
+            <canvas id="radioScope" width="120" height="22" aria-hidden="true"></canvas>
+          </div>
+          <div class="radio-ticker" id="radioTicker">
+            <span class="ticker-prefix">[STANDBY]</span>
+            <span id="radioText">CONTROL READY. PRESS START TO ENERGIZE LINES 1, 2 &amp; 4.</span>
+          </div>
+        </section>
+
+        <!-- 3-CHANNEL BACKUP GRID BREAKER (MAX 2 ACTIVE) -->
+        <section class="panel-module breaker-module">
+          <div class="module-head">
+            <span>BACKUP GRID BREAKER</span>
+            <span class="ch-tag" id="breakerLoad">2 / 3 MAX LOAD</span>
+          </div>
+          <div class="breaker-grid" id="breakerGrid">
+            <button class="breaker-btn active" data-brk="signals" type="button">
+              <span class="brk-name">TRACK SIGNALS</span>
+              <span class="brk-desc">Lit board (OFF = 3x Blind)</span>
+              <span class="brk-pill" id="brkPillSignals">ONLINE</span>
+            </button>
+            <button class="breaker-btn active" data-brk="pumps" type="button">
+              <span class="brk-name">SUMP PUMPS</span>
+              <span class="brk-desc">Shortens tunnel floods</span>
+              <span class="brk-pill" id="brkPillPumps">ONLINE</span>
+            </button>
+            <button class="breaker-btn" data-brk="boost" type="button">
+              <span class="brk-name">EXPRESS BOOST</span>
+              <span class="brk-desc">2x Express 88 points</span>
+              <span class="brk-pill" id="brkPillBoost">STANDBY</span>
+            </button>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- START / BRIEFING OVERLAY -->
+  <div class="modal-backdrop" id="startModal">
+    <div class="modal-card start-card">
+      <div class="start-hero-wrap">
+        <img src="assets/images/p01_console_wide.webp" alt="1988 Seoul Underground Dispatch Booth" class="start-hero-img" />
+        <div class="start-hero-scrim"></div>
+        <div class="start-title-lockup">
+          <div class="start-eyebrow">SEOUL OLYMPIC EVE · MIDNIGHT MONSOON · 1988</div>
+          <h2>SIGNAL 1988</h2>
+          <div class="start-subtitle">SEOUL NIGHT DISPATCH</div>
+        </div>
+      </div>
+      <div class="start-body">
+        <p class="start-lead">Keep Lines 1, 2, and 4 moving until 04:00 dawn. Watch the live tunnel CRT monitor to spot floods and third-rail sparks <strong>6 seconds ahead of alarm lock</strong>, route Express 88 for unbroken Green Waves, and triage your 2-channel backup grid through lightning blackouts.</p>
+        <div class="start-keys">
+          <div><kbd>1 – 5</kbd> or Click to Throw Switches</div>
+          <div><kbd>SPACE</kbd> All-Stop Emergency Brake</div>
+          <div><kbd>CRT FEED</kbd> Pre-Reroute Hazards (+500)</div>
+        </div>
+        <div class="start-actions">
+          <button class="cta-primary" id="startShiftBtn" type="button">START NIGHT SHIFT (02:30 TO DAWN)</button>
+          <button class="cta-secondary" id="startEndlessBtn" type="button">ENDLESS MONSOON MODE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- END-OF-SHIFT 1988 STATION LOGBOOK / VICTORY / ABORTED OVERLAY -->
+  <div class="modal-backdrop" id="endModal" hidden>
+    <div class="modal-card end-card">
+      <div class="end-head">
+        <div>
+          <div class="start-eyebrow" id="endEyebrow">04:00 DAWN · HAN RIVER CLEARANCE</div>
+          <h2 id="endTitle">NIGHT SHIFT COMPLETE</h2>
+        </div>
+        <div class="rank-stamp" id="rankStamp">S</div>
+      </div>
+
+      <div class="end-stats" id="endStats">
+        <div class="stat-tile"><span>DISPATCH SCORE</span><strong id="statScore">0</strong></div>
+        <div class="stat-tile"><span>PASSENGERS SAFE</span><strong id="statLives">0</strong></div>
+        <div class="stat-tile"><span>CCTV INTERCEPTS</span><strong id="statIntercepts">0</strong></div>
+        <div class="stat-tile"><span>PEAK GREEN WAVE</span><strong id="statWave">1x</strong></div>
+      </div>
+
+      <div class="archive-section">
+        <div class="archive-header">
+          <span>1988 SEOUL SECTOR PHOTOGRAPHIC ARCHIVE</span>
+          <span class="archive-sub">Tap any frame to inspect restored dispatch plates</span>
+        </div>
+        <div class="archive-grid" id="archiveGrid">
+          <button class="archive-thumb" data-img="assets/images/p01_console_wide.webp" data-cap="SECTOR 04 BOOTH · MIDNIGHT RAINFALL" type="button">
+            <img src="assets/images/p01_console_wide.webp" alt="Dispatch Booth Plate" /><span>BOOTH 04</span>
+          </button>
+          <button class="archive-thumb" data-img="assets/images/p03_cctv_rain.webp" data-cap="CH-00 SUBWAY PORTAL · MONSOON ONSET" type="button">
+            <img src="assets/images/p03_cctv_rain.webp" alt="Portal Monsoon Plate" /><span>PORTAL</span>
+          </button>
+          <button class="archive-thumb" data-img="assets/images/p04_cctv_flood.webp" data-cap="CH-04 DONGJAK TUNNEL · FLASH SURGE" type="button">
+            <img src="assets/images/p04_cctv_flood.webp" alt="Dongjak Flood Plate" /><span>DONGJAK</span>
+          </button>
+          <button class="archive-thumb" data-img="assets/images/p05_cctv_sparks.webp" data-cap="CH-01 JONGNO CATENARY · 1500V ARC" type="button">
+            <img src="assets/images/p05_cctv_sparks.webp" alt="Jongno Arcing Plate" /><span>JONGNO</span>
+          </button>
+          <button class="archive-thumb" data-img="assets/images/p06_cctv_express.webp" data-cap="EXP-88 CORRUGATED EXPRESS · EULJIRO-3" type="button">
+            <img src="assets/images/p06_cctv_express.webp" alt="Express 88 Plate" /><span>EXP-88</span>
+          </button>
+          <button class="archive-thumb" data-img="assets/images/p07_cctv_dawn.webp" data-cap="04:00 HAN RIVER TRUSS · DAWN CLEARANCE" type="button">
+            <img src="assets/images/p07_cctv_dawn.webp" alt="Han River Dawn Plate" /><span>DAWN</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="start-actions">
+        <button class="cta-primary" id="replayShiftBtn" type="button">DISPATCH NEW SHIFT</button>
+        <button class="cta-secondary" id="replayEndlessBtn" type="button">TRY ENDLESS MONSOON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLATE LIGHTBOX -->
+  <div class="lightbox" id="plateLightbox" hidden>
+    <button class="lightbox-close" id="lightboxClose" type="button">CLOSE [ESC]</button>
+    <img id="lightboxImg" src="" alt="Restored Dispatch Plate" />
+    <div id="lightboxCap"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
