@@ -337,15 +337,32 @@
       sq.stop(now + 0.06);
 
       const decoded = this.radioAudioCache[index];
-      if (!decoded) return;
-      try {
-        if (this.activeRadioSrc) this.activeRadioSrc.stop();
-      } catch (e) {}
-      const src = this.ctx.createBufferSource();
-      src.buffer = decoded;
-      src.connect(this.radioFilterHP);
-      src.start(now + 0.06);
-      this.activeRadioSrc = src;
+      const playBuffer = (buf) => {
+        if (!this.ctx || this.muted || !buf) return;
+        try {
+          if (this.activeRadioSrc) this.activeRadioSrc.stop();
+        } catch (e) {}
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(this.radioFilterHP);
+        src.start(this.ctx.currentTime + 0.05);
+        this.activeRadioSrc = src;
+      };
+      if (decoded) {
+        playBuffer(decoded);
+      } else {
+        const key = `radio_${String(index).padStart(2, '0')}`;
+        fetch(`assets/audio/${key}.mp3`)
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .then((ab) => (ab && this.ctx ? this.ctx.decodeAudioData(ab) : null))
+          .then((buf) => {
+            if (buf) {
+              this.radioAudioCache[index] = buf;
+              playBuffer(buf);
+            }
+          })
+          .catch(() => {});
+      }
     }
   }
 
